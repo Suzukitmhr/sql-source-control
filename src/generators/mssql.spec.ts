@@ -101,7 +101,7 @@ describe('MSSQLGenerator', () => {
   });
 
   describe('filtered index without a visible definition', () => {
-    it('should still mark the index as filtered', () => {
+    it('should comment the whole index out', () => {
       const output = generator.table(
         { object_id: 1, type: 'U', schema: 'dbo', name: 'T' } as SqlTable,
         [],
@@ -126,8 +126,14 @@ describe('MSSQLGenerator', () => {
       );
 
       expect(output).toContain(
-        '-- WHERE (filtered index: the filter definition is not visible to this login)'
+        [
+          '-- Filtered index: the filter definition is not visible to this login, so it is not scripted.',
+          "-- IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE object_id = OBJECT_ID('[dbo].[T]') AND name = 'IX_T')",
+          '-- CREATE UNIQUE NONCLUSTERED INDEX [IX_T] ON [dbo].[T]([a] ASC)',
+          '',
+        ].join(EOL)
       );
+      expect(output).not.toMatch(/^CREATE UNIQUE/m);
     });
   });
 

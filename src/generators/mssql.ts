@@ -778,13 +778,22 @@ export default class MSSQLGenerator {
       output += EOL;
     }
 
-    if (first.has_filter) {
-      // Without a visible definition, still mark the index as filtered, so a
-      // reader does not take it for an index on every row.
-      output += first.filter_definition
-        ? `WHERE ${first.filter_definition}`
-        : '-- WHERE (filtered index: the filter definition is not visible to this login)';
+    if (first.has_filter && first.filter_definition) {
+      output += `WHERE ${first.filter_definition}`;
       output += EOL;
+    }
+
+    if (first.has_filter && !first.filter_definition) {
+      // The filter is not visible to this login. Comment the whole index out:
+      // without its WHERE it would be created on every row, which is wrong.
+      return (
+        '-- Filtered index: the filter definition is not visible to this login, so it is not scripted.' +
+        EOL +
+        output
+          .split(EOL)
+          .map((line) => (line ? `-- ${line}` : line))
+          .join(EOL)
+      );
     }
 
     return output;

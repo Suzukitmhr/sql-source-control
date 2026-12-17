@@ -38,6 +38,7 @@ echo 'Installing dependencies ...'
 
 echo 'Building ...'
 (cd "$tmp/src" && npm run build --silent)
+expected="$(cd "$tmp/src" && node -p "require('./package.json').version")"
 
 echo 'Packing ...'
 tgz="$(cd "$tmp/src" && npm pack --ignore-scripts --silent | tail -n 1)"
@@ -52,8 +53,11 @@ if ! npm install -g --no-audit --no-fund --loglevel=error "$tmp/src/$tgz"; then
 fi
 
 echo
-if version="$(ssc --version 2>/dev/null)"; then
-  echo "Installed: ssc $version"
+version="$(ssc --version 2>/dev/null || true)"
+if [ -z "$version" ]; then
+  echo "Installed ssc $expected, but ssc was not found on PATH. Open a new terminal and run: ssc --version"
+elif [ "$version" != "$expected" ]; then
+  echo "Installed ssc $expected, but another ssc ($version) comes first on PATH: $(command -v ssc)"
 else
-  echo 'Installed, but ssc was not found on PATH. Open a new terminal and run: ssc --version'
+  echo "Installed: ssc $version"
 fi
