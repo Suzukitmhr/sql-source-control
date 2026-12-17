@@ -100,6 +100,37 @@ describe('MSSQLGenerator', () => {
     });
   });
 
+  describe('filtered index without a visible definition', () => {
+    it('should still mark the index as filtered', () => {
+      const output = generator.table(
+        { object_id: 1, type: 'U', schema: 'dbo', name: 'T' } as SqlTable,
+        [],
+        [],
+        [],
+        [
+          {
+            object_id: 1,
+            index_id: 2,
+            is_descending_key: false,
+            is_included_column: false,
+            is_unique: true,
+            has_filter: true,
+            filter_definition: null,
+            name: 'IX_T',
+            column: 'a',
+            schema: 'dbo',
+            table: 'T',
+            type: 'NONCLUSTERED',
+          },
+        ]
+      );
+
+      expect(output).toContain(
+        '-- WHERE (filtered index: the filter definition is not visible to this login)'
+      );
+    });
+  });
+
   describe('sequence', () => {
     const sequence = (overrides: Partial<SqlSequence>): SqlSequence => ({
       object_id: 1,
@@ -130,7 +161,6 @@ describe('MSSQLGenerator', () => {
           '    MAXVALUE 99999',
           '    CYCLE',
           '    CACHE',
-          'GO',
           '',
         ].join(EOL)
       );

@@ -34,7 +34,7 @@ echo "Cloning $repo ($ref) ..."
 git clone --quiet --depth 1 --branch "$ref" "$repo" "$tmp/src"
 
 echo 'Installing dependencies ...'
-(cd "$tmp/src" && npm ci --no-audit --no-fund --loglevel=error)
+(cd "$tmp/src" && npm ci --include=dev --no-audit --no-fund --loglevel=error)
 
 echo 'Building ...'
 (cd "$tmp/src" && npm run build --silent)
@@ -52,4 +52,8 @@ if ! npm install -g --no-audit --no-fund --loglevel=error "$tmp/src/$tgz"; then
 fi
 
 echo
-echo "Installed: ssc $(ssc --version)"
+if version="$(ssc --version 2>/dev/null)"; then
+  echo "Installed: ssc $version"
+else
+  echo 'Installed, but ssc was not found on PATH. Open a new terminal and run: ssc --version'
+fi

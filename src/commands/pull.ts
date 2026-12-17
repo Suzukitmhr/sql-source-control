@@ -144,7 +144,7 @@ export default class Pull {
     const file = new FileUtility(config);
 
     // schemas
-    tables
+    [...tables, ...sequences]
       .map((item) => item.schema)
       .filter((value, index, array) => array.indexOf(value) === index)
       .map((value) => ({ name: value }))

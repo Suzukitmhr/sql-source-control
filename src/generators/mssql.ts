@@ -294,8 +294,6 @@ export default class MSSQLGenerator {
     }
 
     output += EOL;
-    output += 'GO';
-    output += EOL;
 
     return output;
   }
@@ -780,8 +778,12 @@ export default class MSSQLGenerator {
       output += EOL;
     }
 
-    if (first.has_filter && first.filter_definition) {
-      output += `WHERE ${first.filter_definition}`;
+    if (first.has_filter) {
+      // Without a visible definition, still mark the index as filtered, so a
+      // reader does not take it for an index on every row.
+      output += first.filter_definition
+        ? `WHERE ${first.filter_definition}`
+        : '-- WHERE (filtered index: the filter definition is not visible to this login)';
       output += EOL;
     }
 
