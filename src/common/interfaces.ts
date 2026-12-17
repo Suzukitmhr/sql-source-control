@@ -47,6 +47,7 @@ export interface IdempotencyConfig {
   functions?: IdempotencyObject;
   jobs?: IdempotencyObject;
   procs?: IdempotencyObject;
+  sequences?: IdempotencyObject;
   tables?: IdempotencyObject;
   triggers?: IdempotencyObject;
   types?: IdempotencyObject;
@@ -63,6 +64,7 @@ export interface OutputConfig {
   jobs?: string | false;
   procs?: string | false;
   schemas?: string | false;
+  sequences?: string | false;
   tables?: string | false;
   triggers?: string | false;
   types?: string | false;

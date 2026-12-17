@@ -128,6 +128,8 @@ export const indexesRead = `
     ic.is_descending_key,
     ic.is_included_column,
     i.is_unique,
+    i.has_filter,
+    i.filter_definition,
     i.name,
     c.name AS [column],
     SCHEMA_NAME(ro.schema_id) AS [schema],
@@ -140,12 +142,40 @@ export const indexesRead = `
     INNER JOIN sys.objects ro ON ro.object_id = c.object_id
   WHERE
     ro.is_ms_shipped = 0
-    AND ic.is_included_column = 0
   ORDER BY
     ro.schema_id,
     ro.name,
+    i.name,
+    ic.is_included_column,
     ic.key_ordinal,
-    c.object_id
+    ic.index_column_id
+`;
+
+/**
+ * Get SQL sequence information.
+ */
+export const sequencesRead = `
+  SELECT
+    s.object_id,
+    SCHEMA_NAME(s.schema_id) AS [schema],
+    s.name,
+    TYPE_NAME(s.system_type_id) AS [system_type],
+    s.precision,
+    s.scale,
+    CONVERT(NVARCHAR(50), s.start_value) AS [start_value],
+    CONVERT(NVARCHAR(50), s.increment) AS [increment],
+    CONVERT(NVARCHAR(50), s.minimum_value) AS [minimum_value],
+    CONVERT(NVARCHAR(50), s.maximum_value) AS [maximum_value],
+    s.is_cycling,
+    s.is_cached,
+    s.cache_size
+  FROM
+    sys.sequences s
+  WHERE
+    s.is_ms_shipped = 0
+  ORDER BY
+    s.schema_id,
+    s.name
 `;
 
 /**

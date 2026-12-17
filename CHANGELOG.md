@@ -2,6 +2,15 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## 3.1.0 (2026-12-17)
+
+
+### Features
+
+* script `INCLUDE` columns and the `WHERE` filter of indexes (filtered indexes)
+* script sequences (`CREATE SEQUENCE`) into `./sequences`, with `output.sequences` and `idempotency.sequences` options
+* install from GitHub with a one-liner (`install.ps1` / `install.sh`)
+
 ## [3.0.0](https://github.com/justinlettau/sql-source-control/compare/v2.1.1...v3.0.0) (2020-12-17)
 
 

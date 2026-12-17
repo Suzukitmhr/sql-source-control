@@ -16,6 +16,7 @@ import {
   SqlJobStep,
   SqlObject,
   SqlPrimaryKey,
+  SqlSequence,
   SqlTable,
   SqlType,
 } from '../queries/interfaces';
@@ -28,6 +29,7 @@ import {
   jobStepsRead,
   objectsRead,
   primaryKeysRead,
+  sequencesRead,
   tablesRead,
   typesRead,
 } from '../queries/mssql';
@@ -62,6 +64,7 @@ export default class Pull {
           pool.request().query(foreignKeysRead),
           pool.request().query(indexesRead),
           pool.request().query(typesRead),
+          config.output.sequences ? pool.request().query(sequencesRead) : null,
         ];
 
         if (config.output.jobs) {
@@ -129,12 +132,13 @@ export default class Pull {
     const foreignKeys: SqlForeignKey[] = results[4].recordset;
     const indexes: SqlIndex[] = results[5].recordset;
     const types: SqlType[] = results[6].recordset;
-    const jobs: SqlJob[] = results[7] ? results[7].recordset : [];
-    const jobSteps: SqlJobStep[] = results[8] ? results[8].recordset : [];
-    const jobSchedules: SqlJobSchedule[] = results[9]
-      ? results[9].recordset
+    const sequences: SqlSequence[] = results[7] ? results[7].recordset : [];
+    const jobs: SqlJob[] = results[8] ? results[8].recordset : [];
+    const jobSteps: SqlJobStep[] = results[9] ? results[9].recordset : [];
+    const jobSchedules: SqlJobSchedule[] = results[10]
+      ? results[10].recordset
       : [];
-    const data: SqlDataResult[] = results.slice(10);
+    const data: SqlDataResult[] = results.slice(11);
 
     const generator = new MSSQLGenerator(config);
     const file = new FileUtility(config);
@@ -224,6 +228,14 @@ export default class Pull {
 
         file.write(config.output.types, name, content);
       });
+
+    // sequences
+    sequences.forEach((item) => {
+      const name = `${item.schema}.${item.name}.sql`;
+      const content = generator.sequence(item);
+
+      file.write(config.output.sequences, name, content);
+    });
 
     // data
     data.forEach((item) => {

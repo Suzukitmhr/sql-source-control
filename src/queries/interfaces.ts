@@ -106,11 +106,35 @@ export interface SqlIndex {
   is_descending_key: boolean;
   is_included_column: boolean;
   is_unique: boolean;
+  has_filter: boolean;
+  filter_definition: string | null;
   name: string;
   column: string;
   schema: string;
   table: string;
   type: 'CLUSTERED' | 'NONCLUSTERED';
+}
+
+/**
+ * SQL sequence.
+ *
+ * Numeric values are converted to strings by the query, because they are
+ * `sql_variant` and may exceed the range of a JavaScript number.
+ */
+export interface SqlSequence {
+  object_id: number;
+  schema: string;
+  name: string;
+  system_type: string;
+  precision: number;
+  scale: number;
+  start_value: string;
+  increment: string;
+  minimum_value: string;
+  maximum_value: string;
+  is_cycling: boolean;
+  is_cached: boolean;
+  cache_size: number | null;
 }
 
 /**

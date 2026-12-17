@@ -14,6 +14,7 @@ import {
   SqlObject,
   SqlPrimaryKey,
   SqlSchema,
+  SqlSequence,
   SqlTable,
   SqlType,
 } from '../queries/interfaces';
@@ -232,6 +233,69 @@ export default class MSSQLGenerator {
       output += this.index(groupedIndexes[name]);
       output += EOL;
     });
+
+    return output;
+  }
+
+  /**
+   * Get sequence file content.
+   *
+   * The current value is not scripted on purpose: it changes every time the
+   * sequence is used, and would produce a diff on every pull.
+   *
+   * @param item Row from query.
+   */
+  sequence(item: SqlSequence) {
+    const objectId = `[${item.schema}].[${item.name}]`;
+    let output = '';
+
+    switch (this.config.idempotency.sequences) {
+      case 'if-exists-drop':
+        output += `IF EXISTS (SELECT 1 FROM sys.sequences WHERE object_id = OBJECT_ID('${objectId}'))`;
+        output += EOL;
+        output += `DROP SEQUENCE ${objectId}`;
+        output += EOL;
+        output += 'GO';
+        output += EOL;
+        break;
+      case 'if-not-exists':
+        output += `IF NOT EXISTS (SELECT 1 FROM sys.sequences WHERE object_id = OBJECT_ID('${objectId}'))`;
+        output += EOL;
+        break;
+    }
+
+    let type = `[${item.system_type}]`;
+
+    if (['decimal', 'numeric'].indexOf(item.system_type) !== -1) {
+      type += `(${item.precision}, ${item.scale})`;
+    }
+
+    output += `CREATE SEQUENCE ${objectId}`;
+    output += EOL;
+    output += this.indent() + `AS ${type}`;
+    output += EOL;
+    output += this.indent() + `START WITH ${item.start_value}`;
+    output += EOL;
+    output += this.indent() + `INCREMENT BY ${item.increment}`;
+    output += EOL;
+    output += this.indent() + `MINVALUE ${item.minimum_value}`;
+    output += EOL;
+    output += this.indent() + `MAXVALUE ${item.maximum_value}`;
+    output += EOL;
+    output += this.indent() + (item.is_cycling ? 'CYCLE' : 'NO CYCLE');
+    output += EOL;
+
+    if (!item.is_cached) {
+      output += this.indent() + 'NO CACHE';
+    } else if (isNull(item.cache_size) || item.cache_size === undefined) {
+      output += this.indent() + 'CACHE';
+    } else {
+      output += this.indent() + `CACHE ${item.cache_size}`;
+    }
+
+    output += EOL;
+    output += 'GO';
+    output += EOL;
 
     return output;
   }
@@ -675,6 +739,8 @@ export default class MSSQLGenerator {
    */
   private index(items: SqlIndex[]) {
     const first = items[0];
+    const included = items.filter((x) => x.is_included_column);
+    items = items.filter((x) => !x.is_included_column);
     const objectId = `[${first.schema}].[${first.table}]`;
     let output = '';
 
@@ -703,11 +769,21 @@ export default class MSSQLGenerator {
         output += EOL;
       });
     } else {
-      output += this.indexColumn(first);
+      output += this.indexColumn(items[0]);
     }
 
     output += ')';
     output += EOL;
+
+    if (included.length) {
+      output += `INCLUDE (${included.map((x) => `[${x.column}]`).join(', ')})`;
+      output += EOL;
+    }
+
+    if (first.has_filter && first.filter_definition) {
+      output += `WHERE ${first.filter_definition}`;
+      output += EOL;
+    }
 
     return output;
   }

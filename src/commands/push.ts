@@ -94,6 +94,7 @@ export default class Push {
     const output: string[] = [];
     const directories = [
       config.output.schemas,
+      config.output.sequences,
       config.output.tables,
       config.output.types,
       config.output.views,

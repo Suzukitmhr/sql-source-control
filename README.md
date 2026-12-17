@@ -29,9 +29,38 @@ CLI for scripting SQL objects into a flat file structure for use with source con
 
 # Installation
 
-```bash
-npm install -g sql-source-control
+This fork is not published to npm, so `npm install -g sql-source-control` installs the original package without the
+changes here. Use one of the one-liners below. They install the latest `main` from GitHub, and running one again
+updates `ssc` to the latest version.
+
+Requirements: [Node.js](https://nodejs.org/) 18 or later and [git](https://git-scm.com/).
+
+**Windows** (PowerShell):
+
+```powershell
+irm https://raw.githubusercontent.com/Suzukitmhr/sql-source-control/main/install.ps1 | iex
 ```
+
+**Mac / Linux**:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/Suzukitmhr/sql-source-control/main/install.sh | bash
+```
+
+Both scripts check Node.js and git, clone the repository into a temporary folder, build and pack it, and install the
+package with `npm install -g`. They work with Node.js installed directly, nvm and Volta.
+
+To install a branch or tag other than `main`, set `SSC_REF`:
+
+```powershell
+$env:SSC_REF = 'v3.1.0'; irm https://raw.githubusercontent.com/Suzukitmhr/sql-source-control/main/install.ps1 | iex
+```
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/Suzukitmhr/sql-source-control/main/install.sh | SSC_REF=v3.1.0 bash
+```
+
+Check the installed version with `ssc --version`.
 
 # Usage
 
@@ -112,6 +141,9 @@ Example output:
   ./schemas
     dbo.sql
     ...
+  ./sequences
+    dbo.order-number.sql
+    ...
   ./stored-procedures
     dbo.people-read.sql
     ...
@@ -175,6 +207,7 @@ properties are supported:
 | `jobs`      | `string` | Subdirectory for jobs files.                           | `./jobs`              |
 | `procs`     | `string` | Subdirectory for stored procedure files.               | `./stored-procedures` |
 | `schemas`   | `string` | Subdirectory for schema files.                         | `./schemas`           |
+| `sequences` | `string` | Subdirectory for sequence files.                       | `./sequences`         |
 | `tables`    | `string` | Subdirectory for table files.                          | `./tables`            |
 | `triggers`  | `string` | Subdirectory for trigger files.                        | `./triggers`          |
 | `types`     | `string` | Subdirectory for table valued parameter files.         | `./types`             |
@@ -189,6 +222,7 @@ following properties are supported.
 | `functions` | `string` (1) | Idempotency for function files.                     | `if-exists-drop` |
 | `jobs`      | `string` (1) | Idempotency for job files.                          | `if-exists-drop` |
 | `procs`     | `string` (1) | Idempotency for stored procedure files.             | `if-exists-drop` |
+| `sequences` | `string` (1) | Idempotency for sequence files.                     | `if-not-exists`  |
 | `tables`    | `string` (1) | Idempotency for table files.                        | `if-not-exists`  |
 | `triggers`  | `string` (1) | Idempotency for trigger files.                      | `if-exists-drop` |
 | `types`     | `string` (1) | Idempotency for user defined table parameter files. | `if-not-exists`  |
@@ -336,6 +370,7 @@ Default configuration values.
     "jobs": "./jobs",
     "procs": "./stored-procedures",
     "schemas": "./schemas",
+    "sequences": "./sequences",
     "tables": "./tables",
     "triggers": "./triggers",
     "types": "./types",
@@ -346,6 +381,7 @@ Default configuration values.
     "functions": "if-exists-drop",
     "jobs": "if-exists-drop",
     "procs": "if-exists-drop",
+    "sequences": "if-not-exists",
     "tables": "if-not-exists",
     "triggers": "if-exists-drop",
     "types": "if-not-exists",
